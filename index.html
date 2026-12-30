@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Weeknd era visualizer</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="A browser music visualizer with four scenes inspired by The Weeknd's eras. Play a file, use your microphone, or start the demo loop.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%230a0207'/%3E%3Ccircle cx='16' cy='16' r='9' fill='%23ff2a1f'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo:wght@400;600&family=Michroma&family=Mr+Dafoe&family=Saira+Extra+Condensed:wght@800&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="stage" aria-label="Music visualizer"></canvas>
+
+<header>
+  <h1 id="era-name">House of Balloons</h1>
+  <p id="era-year">2011</p>
+</header>
+
+<main id="start">
+  <p>Four eras of The Weeknd, moving to whatever you play.</p>
+  <div class="row">
+    <button type="button" class="primary" data-source="demo">Play the demo loop</button>
+    <button type="button" data-source="file">Open a song</button>
+    <button type="button" data-source="mic">Use the microphone</button>
+  </div>
+  <small>Some scenes flash with the snare. You can turn that off under Settings. Your audio stays on this device.</small>
+</main>
+
+<aside id="hud" hidden aria-label="What the visualizer hears">
+  <canvas id="hud-canvas" width="512" height="120"></canvas>
+  <div><span id="m-kick">Kick</span><span id="m-snare">Snare</span><span id="m-beat">Beat</span><b id="m-bpm">Finding tempo</b></div>
+</aside>
+
+<p id="notice" role="status" hidden></p>
+
+<nav id="bar" aria-label="Controls">
+  <div id="eras" role="group" aria-label="Era"></div>
+  <div id="transport">
+    <button type="button" id="play">Pause</button>
+    <span id="track"></span>
+    <input type="range" id="seek" min="0" max="1000" value="0" aria-label="Position in the song" hidden>
+    <span id="clock" hidden></span>
+  </div>
+  <details id="more">
+    <summary>Settings</summary>
+    <div>
+      <div class="sources">
+        <button type="button" data-source="demo">Demo loop</button>
+        <button type="button" data-source="file">Open a song</button>
+        <button type="button" data-source="mic">Microphone</button>
+      </div>
+      <label for="gain">Sensitivity <input type="range" id="gain" min="0.4" max="2" step="0.05" value="1"></label>
+      <label><input type="checkbox" id="flashes"> Flash with the snare</label>
+      <label><input type="checkbox" id="auto"> Change era every 32 beats</label>
+      <label><input type="checkbox" id="hud-on"> Show the audio signal</label>
+    </div>
+  </details>
+  <button type="button" id="full">Full screen</button>
+</nav>
+<input type="file" id="file" accept="audio/*,.mp3,.wav,.m4a,.flac,.ogg" hidden>
+
+<script src="src/eras.js"></script>
+<script src="src/analyzer.js"></script>
+<script src="src/demo.js"></script>
+<script src="src/shaders.js"></script>
+<script src="src/renderer.js"></script>
+<script src="src/audio.js"></script>
+<script src="src/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,7 @@
+{
+  "name": "weeknd-era-visualizer",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Audio-reactive WebGL2 visualizer with four scenes inspired by The Weeknd's eras",
+  "scripts": { "test": "node --test" }
+}
