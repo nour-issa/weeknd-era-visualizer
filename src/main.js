@@ -38,7 +38,7 @@
     $('era-year').textContent = era.year;
     for (const b of $('eras').children) b.setAttribute('aria-pressed', String(+b.dataset.i === i));
     if (audio.demo) audio.demo.setPreset(era.demo);
-    history.replaceState(null, '', '#' + era.id);
+    try { history.replaceState(null, '', '#' + era.id); } catch { /* embedded page */ }
   }
   $('eras').addEventListener('click', (e) => {
     const b = e.target.closest('button');
