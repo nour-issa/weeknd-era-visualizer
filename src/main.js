@@ -22,6 +22,46 @@
     return;
   }
 
+  // ---- The AI dancer ----------------------------------------------------
+  let dancer = null, show = 0, loading = false;
+  const dancing = $('dancing'), style = $('style');
+  dancing.checked = store.get('dancer', '1') === '1';
+
+  function pickStyle() {
+    if (dancer) dancer.setStyle(style.value === 'era' ? ERAS[to].dancer.style : +style.value);
+  }
+  /* The weights are 4.5 MB, so they load after the page is up. A script tag,
+     unlike fetch, also works when index.html is opened straight from disk. */
+  function loadDancer() {
+    if (dancer || loading) return;
+    loading = true;
+    const tag = document.createElement('script');
+    tag.src = 'models/dancer.js';
+    tag.onload = () => {
+      try {
+        dancer = new window.Dancer(window.DANCER_DATA);
+        renderer.addFigure(window.DANCER_DATA);
+        delete window.DANCER_DATA;
+        dancer.styles.forEach((name, i) => style.add(new Option(name, i)));
+        style.value = store.get('style', 'era');
+        if (!style.value) style.value = 'era';
+        pickStyle();
+      } catch (err) {
+        console.error(err);
+        dancer = null;
+        dancing.checked = false;
+        say('The dancer could not start on this device. Everything else still works.');
+      }
+    };
+    tag.onerror = () => { loading = false; tag.remove(); say('The dancer did not load. Switch it off and on to try again.'); };
+    document.head.append(tag);
+  }
+  dancing.addEventListener('change', () => {
+    store.set('dancer', dancing.checked ? '1' : '0');
+    if (dancing.checked) loadDancer();
+  });
+  style.addEventListener('change', () => { store.set('style', style.value); pickStyle(); });
+
   const fromHash = () => Math.max(0, ERAS.findIndex((e) => e.id === location.hash.slice(1)));
   let to = fromHash(), from = to, fade = 1;
   let time = 0, travel = 0, flash = 0, lastFlash = -9, beats = 0;
@@ -38,6 +78,7 @@
     $('era-year').textContent = era.year;
     for (const b of $('eras').children) b.setAttribute('aria-pressed', String(+b.dataset.i === i));
     if (audio.demo) audio.demo.setPreset(era.demo);
+    pickStyle();
     try { history.replaceState(null, '', '#' + era.id); } catch { /* embedded page */ }
   }
   $('eras').addEventListener('click', (e) => {
@@ -163,11 +204,12 @@
 
   addEventListener('keydown', (e) => {
     if (e.ctrlKey || e.metaKey || e.altKey) return;
-    const inField = e.target.matches('input:not([type=checkbox])');
+    const inField = e.target.matches('select, input:not([type=checkbox])');
     if (e.key >= '1' && e.key <= '4') setEra(+e.key - 1);
-    else if (e.key === ' ' && !e.target.matches('button, input')) { e.preventDefault(); toggle(); }
+    else if (e.key === ' ' && !e.target.matches('button, input, select, summary')) { e.preventDefault(); toggle(); }
     else if (e.key === 'f' && !inField && document.fullscreenEnabled) goFull();
     else if (e.key === 'h' && !inField) hud.click();
+    else if (e.key === 'd' && !inField) dancing.click();
     wakeControls();
   });
 
@@ -199,6 +241,8 @@
     $('m-snare').style.opacity = 0.2 + 0.8 * f.snare;
     $('m-beat').style.opacity = f.bpm ? 1 - 0.8 * f.beatPhase : 0.2;
     $('m-bpm').textContent = f.bpm && f.confidence > 0.15 ? `${Math.round(f.bpm)} BPM` : 'Finding tempo';
+    $('m-dance').hidden = !(dancer && dancing.checked);
+    if (dancer) $('m-dance').textContent = `Dancer: ${dancer.styles[dancer.style]}, energy ${Math.round(dancer.energy)} of 7`;
   }
 
   // ---- Frame loop -------------------------------------------------------
@@ -246,10 +290,15 @@
     }
     lastPhase = f.beatPhase;
 
-    renderer.draw({ from: ERAS[from], to: ERAS[to], fade, time, travel, flash, waveform: audio.kind ? audio.time : null, features: f });
+    const on = dancer && dancing.checked;
+    show = Math.min(1, Math.max(0, show + (on ? dt : -dt) / 0.6));
+    const pose = dancer && show > 0 ? dancer.update(dt, f, f !== resting) : null;
+
+    renderer.draw({ from: ERAS[from], to: ERAS[to], fade, time, travel, flash, waveform: audio.kind ? audio.time : null, features: f, pose, show });
     if (!$('hud').hidden) drawHud(f);
   }
 
   setEra(to, true);
+  if (dancing.checked) loadDancer();
   if (!window.ERA_VIZ_MANUAL) requestAnimationFrame(frame);
 })();

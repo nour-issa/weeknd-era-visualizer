@@ -5,6 +5,7 @@
  */
 (function (root) {
   const POST_KEYS = ['bloom', 'grain', 'aberration', 'vignette', 'saturation'];
+  const GAIN = { key: 2, left: 3.5, right: 3.5, back: 3 };   // hex colours stop at 1, lights don't
   const MAX_PIXELS = 1920 * 1080;
 
   const toLinear = (hex) => [1, 3, 5].map((i) => {
@@ -30,7 +31,8 @@
     init() {
       const gl = this.gl;
       this.hdr = !!gl.getExtension('EXT_color_buffer_float') || !!gl.getExtension('EXT_color_buffer_half_float');
-      gl.bindVertexArray(gl.createVertexArray());
+      this.vao = gl.createVertexArray();
+      gl.bindVertexArray(this.vao);
       this.scenes = {};
       for (const era of this.eras) {
         this.scenes[era.id] = this.program(root.SHADERS.scenes[era.id]);
@@ -45,12 +47,28 @@
       gl.bindTexture(gl.TEXTURE_2D, this.audioTex);
       this.texParams();
       this.targets = null;
+      this.looks = Object.fromEntries(this.eras.map((e) => [e.id, Object.fromEntries(Object.entries(e.dancer)
+        .map(([k, v]) => [k, typeof v === 'string' && v[0] === '#' ? toLinear(v) : v]))]));
+      if (this.figure) this.figure.init();
     }
 
-    program(fragment) {
+    addFigure(data) { this.figure = new root.Figure(this, data); }
+
+    /* The dancer's lighting, part-way between two eras. */
+    look(from, to, k) {
+      const a = this.looks[from.id], b = this.looks[to.id], out = {};
+      for (const key of Object.keys(b)) {
+        if (key === 'style') continue;
+        out[key] = b[key].length ? b[key].map((v, i) => a[key][i] + (v - a[key][i]) * k) : a[key] + (b[key] - a[key]) * k;
+        if (key in GAIN) out[key] = out[key].map((v) => v * GAIN[key]);
+      }
+      return out;
+    }
+
+    program(fragment, vertex = root.SHADERS.vertex) {
       const gl = this.gl;
       const prog = gl.createProgram();
-      for (const [type, src] of [[gl.VERTEX_SHADER, root.SHADERS.vertex], [gl.FRAGMENT_SHADER, fragment]]) {
+      for (const [type, src] of [[gl.VERTEX_SHADER, vertex], [gl.FRAGMENT_SHADER, fragment]]) {
         const s = gl.createShader(type);
         gl.shaderSource(s, src);
         gl.compileShader(s);
@@ -131,7 +149,7 @@
       gl.drawArrays(gl.TRIANGLES, 0, 3);
     }
 
-    /* s: { from, to, fade, time, travel, flash, waveform, features } */
+    /* s: { from, to, fade, time, travel, flash, waveform, features, pose, show } */
     draw(s) {
       if (this.lost) return;
       this.resize();
@@ -163,6 +181,10 @@
         gl.disable(gl.BLEND);
       } else {
         scene(s.to, 1);
+      }
+
+      if (this.figure && s.pose && s.show > 0) {
+        this.figure.draw(T.scene, s.pose, this.look(s.from, s.to, Math.min(1, s.fade)), s);
       }
 
       this.pass(this.bright, T.a1, {}, { uTex: T.scene.tex });

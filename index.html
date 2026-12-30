@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <title>Weeknd era visualizer</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="A browser music visualizer with four scenes inspired by The Weeknd's eras. Play a file, use your microphone, or start the demo loop.">
+<meta name="description" content="A browser music visualizer with four scenes inspired by The Weeknd's eras and an AI dancer that follows the beat. Play a file, use your microphone, or start the demo loop.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%230a0207'/%3E%3Ccircle cx='16' cy='16' r='9' fill='%23ff2a1f'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo:wght@400;600&family=Michroma&family=Mr+Dafoe&family=Saira+Extra+Condensed:wght@800&display=swap">
@@ -19,7 +19,7 @@
 </header>
 
 <main id="start">
-  <p>Four eras of The Weeknd, moving to whatever you play.</p>
+  <p>Four eras of The Weeknd, and an AI dancer that moves to whatever you play.</p>
   <div class="row">
     <button type="button" class="primary" data-source="demo">Play the demo loop</button>
     <button type="button" data-source="file">Open a song</button>
@@ -31,6 +31,7 @@
 <aside id="hud" hidden aria-label="What the visualizer hears">
   <canvas id="hud-canvas" width="512" height="120"></canvas>
   <div><span id="m-kick">Kick</span><span id="m-snare">Snare</span><span id="m-beat">Beat</span><b id="m-bpm">Finding tempo</b></div>
+  <p id="m-dance" hidden></p>
 </aside>
 
 <p id="notice" role="status" hidden></p>
@@ -52,6 +53,8 @@
         <button type="button" data-source="mic">Microphone</button>
       </div>
       <label for="gain">Sensitivity <input type="range" id="gain" min="0.4" max="2" step="0.05" value="1"></label>
+      <label><input type="checkbox" id="dancing"> AI dancer</label>
+      <label for="style">Dance style <select id="style"><option value="era">Match the era</option></select></label>
       <label><input type="checkbox" id="flashes"> Flash with the snare</label>
       <label><input type="checkbox" id="auto"> Change era every 32 beats</label>
       <label><input type="checkbox" id="hud-on"> Show the audio signal</label>
@@ -66,6 +69,9 @@
 <script src="src/demo.js"></script>
 <script src="src/shaders.js"></script>
 <script src="src/renderer.js"></script>
+<script src="src/figure.js"></script>
+<script src="src/dance-model.js"></script>
+<script src="src/dancer.js"></script>
 <script src="src/audio.js"></script>
 <script src="src/main.js"></script>
 </body>
