@@ -1,6 +1,6 @@
 # Weeknd era visualizer
 
-![The four scenes reacting to the demo loop](docs/demo.gif)
+![The four scenes reacting to the demo loop](docs/demo.webp)
 
 A music visualizer that runs in the browser, with four scenes inspired by eras of The Weeknd. Play one of your own songs, let it listen through the microphone, or start the built-in demo loop.
 
@@ -34,7 +34,7 @@ npx serve .
 
 You can also drop a song onto the page. Audio is analyzed on your device and is never uploaded.
 
-**Flashing lights:** some scenes flash with the snare, at most about twice a second. You can turn this off under Settings, and it starts off if your system asks for reduced motion.
+**Flashing lights:** some scenes flash with the snare, always fewer than three times a second. You can turn this off under Settings, and it starts off if your system asks for reduced motion.
 
 ## How it works
 

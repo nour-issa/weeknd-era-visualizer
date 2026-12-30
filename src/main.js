@@ -106,6 +106,7 @@
   for (const b of document.querySelectorAll('[data-source]')) {
     if (b.dataset.source === 'mic' && !micAllowed) { b.hidden = true; continue; }
     b.addEventListener('click', () => {
+      $('more').open = false;
       if (b.dataset.source === 'demo') startDemo();
       else if (b.dataset.source === 'mic') startMic();
       else $('file').click();

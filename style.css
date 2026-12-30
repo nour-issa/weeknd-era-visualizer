@@ -45,7 +45,7 @@ summary::-webkit-details-marker { display: none; }
 #more label { display: flex; align-items: center; gap: 12px; min-height: 44px; }
 #gain { flex: 1; }
 .sources { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }
-.sources button { flex: 1; white-space: nowrap; }
+.sources button { flex: 1 0 auto; padding: 0 12px; }
 
 #hud { position: fixed; top: clamp(16px, 4vmin, 44px); right: clamp(16px, 4vmin, 48px); width: min(300px, calc(100vw - 32px)); padding: 12px; border-radius: 10px; background: #050505a8; pointer-events: none; }
 #hud canvas { width: 100%; height: 64px; display: block; }
@@ -63,6 +63,8 @@ summary::-webkit-details-marker { display: none; }
 @media (max-width: 1000px) {
   #bar { flex-wrap: wrap; justify-content: space-between; gap: 8px; }
   #eras { width: 100%; }
+  #more { position: static; }
+  #more > div { right: 12px; bottom: calc(100% + 8px); }
   #eras button { flex: 1 1 auto; padding: 0 8px; white-space: normal; }
   #start { bottom: 150px; right: 16px; }
   #notice { bottom: 140px; }
